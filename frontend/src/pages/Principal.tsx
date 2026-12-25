@@ -7,6 +7,7 @@ import MiniCard from "../components/MiniCard";
 import { useQuery } from '@tanstack/react-query'
 import Filtro from '../components/Filtro'
 import { Loader } from "../components/Loader";
+import "./Principal.redesign.css";
 
 type ViewMode = "mini" | "card" | "lista";
 
@@ -43,7 +44,7 @@ function Principal() {
     const filtroProps = { rituais, setRituaisFiltrados, viewMode, setViewMode };
 
     return (
-        <div className="title w-auto min-h-screen flex justify-around items-start p-8 gap-3">
+        <div className="title w-auto min-h-screen flex justify-around items-start p-8 gap-3 tela-principal">
 
             {/* Coluna lateral esquerda — oculta no mobile via CSS */}
             <div className="div_Lateral div_Lateral--filtro">

@@ -1,0 +1,89 @@
+/* Redesign da tela Principal. Tudo escopado em .tela-principal.
+   O #root garante que estas regras vençam os CSS globais, em qualquer ordem de import. */
+
+#root .tela-principal{--fundo:#0f1016;--painel:#17181f;--borda:#2a2c36;--destaque:#5b52d6;--texto2:#a3a3ad;color-scheme:dark}
+#root .tela-principal.title{background:var(--fundo)}
+#root .tela-principal .div_Lateral{background:var(--painel);border-color:var(--borda);box-shadow:none;overflow:visible}
+
+/* Cores por elemento: só na borda e no nome */
+#root .tela-principal [class*="elemento-"]{--cor:#2a2c36}
+#root .tela-principal .elemento-sangue{--cor:#ff6b6b}
+#root .tela-principal .elemento-morte{--cor:#b8bcc3}
+#root .tela-principal .elemento-energia{--cor:#d58aff}
+#root .tela-principal .elemento-conhecimento{--cor:#d8b34a}
+#root .tela-principal .elemento-medo{--cor:#5cb3ff}
+#root .tela-principal [class*="elemento-"] :is(.Card-nome,.Card-small-header){color:var(--cor)}
+#root .tela-principal [class*="elemento-"] .info-titulo{color:var(--texto2)}
+#root .tela-principal [class*="elemento-"] :is(.Card-small,.Card-expandido),
+#root .tela-principal :is(.lista-card,.MiniCard-lateral)[class*="elemento-"]{background:var(--painel);border:1px solid color-mix(in srgb,var(--cor) 45%,transparent);box-shadow:none}
+#root .tela-principal [class*="elemento-"][class*="rounded-xl"]{background:var(--painel)!important;border:1px solid color-mix(in srgb,var(--cor) 45%,transparent);box-shadow:none}
+#root .tela-principal [class*="elemento-"] :is(.Card-small-header,.Card-small-footer,.Conteudo){border-color:var(--borda)}
+#root .tela-principal [class*="elemento-"] .Card-small:hover,
+#root .tela-principal :is(.lista-card,.MiniCard-lateral)[class*="elemento-"]:hover{border-color:var(--cor);box-shadow:0 0 12px color-mix(in srgb,var(--cor) 30%,transparent)}
+
+/* Cards */
+#root .tela-principal .Card-small-header{font-size:14px}
+#root .tela-principal .Card-small-footer{font-size:12px;height:auto;padding:8px 10px 0;margin-bottom:8px;-webkit-line-clamp:3}
+#root .tela-principal .Card-wrapper:is(:hover,:focus-within){z-index:20}
+#root .tela-principal .Card-wrapper:focus-within .Card-expandido{opacity:1;transform:translateY(-8px);pointer-events:auto}
+
+/* Botões */
+#root .tela-principal button[class*="bg-purple"]{background:transparent;border:1px solid var(--destaque);color:#c4c1ff}
+#root .tela-principal button[class*="bg-purple"]:hover{background:var(--destaque);color:#fff}
+#root .tela-principal .criar_ritual{background:var(--destaque);border:1px solid var(--destaque)}
+#root .tela-principal .criar_ritual:first-of-type{background:transparent;border-color:var(--borda)}
+#root .tela-principal .limpar_filtros{background:transparent;color:var(--texto2);font-size:14px}
+
+/* Mini / Card / Lista como controle segmentado */
+#root .tela-principal :is(.modo,.mobile-view-toggle){gap:2px;padding:3px;border:1px solid var(--borda);border-radius:10px;margin-top:10px}
+#root .tela-principal :is(.modo,.mobile-view-toggle) .view-toggle-btn{margin:0;background:transparent;border:0;color:var(--texto2)}
+#root .tela-principal :is(.modo,.mobile-view-toggle) .view-toggle-btn.active{background:var(--borda);color:#fff}
+
+/* Filtros */
+#root .tela-principal .filtro .botao_lista{display:flex;justify-content:space-between;align-items:center;min-height:40px;padding:8px 12px;border:1px solid var(--borda);border-radius:8px;font-size:14px}
+#root .tela-principal .filtro .botao_lista::after{content:"▾";color:#fff}
+#root .tela-principal .filtro .botao_lista:not([class*="elemento_"]):not([class*="circulo_"]):not([class*="execucao_"]):not([class*="alcance_"]){background:var(--fundo)}
+#root .tela-principal .filtro .lista{max-height:240px;overflow-y:auto;z-index:40;margin:4px 0 0}
+#root .tela-principal .filtro .lista button{padding:9px 12px;font-size:14px;transform:none}
+#root .tela-principal :is(button,input):focus-visible{outline:2px solid #a5a0ff;outline-offset:2px}
+
+/* Desktop */
+@media (min-width:769px){
+  #root .tela-principal.title{display:grid;grid-template-columns:280px minmax(0,1fr) 300px;gap:24px;padding:24px;align-items:start}
+  #root .tela-principal .div_Lateral{width:auto}
+  #root .tela-principal .div_Lateral--filtro{position:sticky;top:16px;z-index:30}
+  #root .tela-principal .div_Lateral--direita{position:sticky;top:16px;max-height:calc(100vh - 32px)}
+  #root .tela-principal .div_Lateral--direita>div:last-child{overflow-y:auto;min-height:0;padding:2px}
+  #root .tela-principal .grid.w-\[670px\]{width:100%;grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
+  #root .tela-principal .lista-card{display:grid;grid-template-columns:200px minmax(0,1fr)}
+  #root .tela-principal .lista-card>.h-40{height:100%;position:relative}
+  #root .tela-principal .lista-card>.h-40>img{position:absolute;inset:0}
+  #root .tela-principal .lista-card>.Conteudo{border-top:0}
+  #root .tela-principal .MiniCard-lateral{margin-bottom:8px;padding:10px}
+  #root .tela-principal .MiniCard-lateral>.flex>span,
+  #root .tela-principal .MiniCard-lateral .grid{display:none}
+  #root .tela-principal .MiniCard-lateral .Card-nome{font-size:14px;margin-bottom:6px}
+  #root .tela-principal .MiniCard-lateral .w-32{width:56px;height:56px}
+  #root .tela-principal .MiniCard-lateral .flex-1{justify-content:flex-end}
+}
+
+/* Telas médias */
+@media (min-width:769px) and (max-width:1180px){
+  #root .tela-principal.title{grid-template-columns:260px minmax(0,1fr)}
+  #root .tela-principal .div_Lateral--direita{grid-column:2;position:static;max-height:420px}
+  #root .tela-principal .flex.gap-4.justify-center{flex-wrap:wrap}
+}
+
+/* Mobile */
+@media (max-width:768px){
+  #root .tela-principal.title>.flex.flex-col.items-center.gap-4.flex-1{grid-template-columns:repeat(2,minmax(0,1fr))!important;width:100%;min-width:0}
+  #root .tela-principal .mobile-action-bar{min-width:0}
+  #root .tela-principal .Card-wrapper,
+  #root .tela-principal .Card-small{width:100%}
+}
+
+@media (prefers-reduced-motion:reduce){
+  #root .tela-principal,
+  #root .tela-principal *{animation:none!important;transition:none!important}
+  #root .tela-principal :is(button,.Card-small,.lista-card):hover{transform:none}
+}
