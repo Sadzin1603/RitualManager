@@ -1,89 +1,259 @@
-/* Redesign da tela Principal. Tudo escopado em .tela-principal.
+/* Redesign da tela Principal e do header exibido nela.
+  Tudo escopado em .tela-principal (ou em .App que a contém), então outras telas não mudam.
    O #root garante que estas regras vençam os CSS globais, em qualquer ordem de import. */
 
-#root .tela-principal{--fundo:#0f1016;--painel:#17181f;--borda:#2a2c36;--destaque:#5b52d6;--texto2:#a3a3ad;color-scheme:dark}
-#root .tela-principal.title{background:var(--fundo)}
-#root .tela-principal .div_Lateral{background:var(--painel);border-color:var(--borda);box-shadow:none;overflow:visible}
+#root .App:has(.tela-principal,.ritual-page),
+#root .tela-principal{
+  --fundo:#06060a;--painel:#0d0d14;--elevado:#161621;--borda:#272736;
+  --texto:#f4f4f8;--texto2:#b4b4c6;--header:60px;color-scheme:dark;
+}
+#root .App:has(.tela-principal,.ritual-page){background:var(--fundo)}
 
-/* Cores por elemento: só na borda e no nome */
-#root .tela-principal [class*="elemento-"]{--cor:#2a2c36}
-#root .tela-principal .elemento-sangue{--cor:#ff6b6b}
-#root .tela-principal .elemento-morte{--cor:#b8bcc3}
-#root .tela-principal .elemento-energia{--cor:#d58aff}
-#root .tela-principal .elemento-conhecimento{--cor:#d8b34a}
-#root .tela-principal .elemento-medo{--cor:#5cb3ff}
+/* ───────── Header ───────── */
+#root .App:has(.tela-principal,.ritual-page)>header{height:var(--header);padding:0 20px;justify-content:space-between;background:var(--painel);border-bottom:1px solid var(--borda);box-shadow:none;font-size:14px}
+#root .App:has(.tela-principal,.ritual-page)>header nav{display:flex;align-items:center;gap:4px}
+#root .App:has(.tela-principal,.ritual-page)>header nav::before{content:"Ritual Manager";white-space:nowrap;margin-right:20px;padding-left:28px;line-height:22px;background:url("/logo.png") left center/22px no-repeat;font-size:17px;font-weight:800;color:var(--texto)}
+#root .App:has(.tela-principal,.ritual-page)>header a{margin:0;padding:7px 14px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--texto2);font-weight:600}
+#root .App:has(.tela-principal,.ritual-page)>header a:hover{background:var(--elevado);color:var(--texto)}
+#root .App:has(.tela-principal,.ritual-page)>header nav a[href="/principal"]{background:var(--elevado);color:var(--texto)}
+#root .App:has(.tela-principal,.ritual-page)>header>div{gap:8px}
+#root .App:has(.tela-principal,.ritual-page)>header a[href="/admin"]{order:-1;border-color:var(--borda);color:var(--texto)}
+#root .App:has(.tela-principal,.ritual-page)>header a[href="/login"]:hover{color:#ff8a96}
+#root .App:has(.tela-principal,.ritual-page)>header a:focus-visible,
+#root .tela-principal :is(a,button,input):focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+/* ───────── Base ───────── */
+#root .tela-principal.title{background:var(--fundo);color:var(--texto)}
+#root .tela-principal .div_Lateral{background:var(--painel);border:1px solid var(--borda);border-radius:14px;box-shadow:none;padding:16px}
+
+/* Elementos */
+#root .tela-principal [class*="elemento-"]{--cor:#8a8aa0}
+#root .tela-principal .elemento-sangue{--cor:#ff3b4e}
+#root .tela-principal .elemento-morte{--cor:#c5ccda}
+#root .tela-principal .elemento-conhecimento{--cor:#ffc21f}
+#root .tela-principal .elemento-energia{--cor:#bd66ff}
+#root .tela-principal .elemento-medo{--cor:#2fc0ff}
+#root .tela-principal .elemento-varia{--cor:#35e08f}
+/* desliga o ciclo de cores antigo do Card.css: Varia agora é verde fixo */
+#root .tela-principal .elemento-varia:not(.linha-ritual),
+#root .tela-principal .elemento-varia :is(.Card-nome,.Card-small-header,.Card-small,.Card-expandido,.Conteudo,.info-titulo){animation:none!important}
+#root .tela-principal .card-criador{color:#8b8ba0}
+
 #root .tela-principal [class*="elemento-"] :is(.Card-nome,.Card-small-header){color:var(--cor)}
 #root .tela-principal [class*="elemento-"] .info-titulo{color:var(--texto2)}
 #root .tela-principal [class*="elemento-"] :is(.Card-small,.Card-expandido),
-#root .tela-principal :is(.lista-card,.MiniCard-lateral)[class*="elemento-"]{background:var(--painel);border:1px solid color-mix(in srgb,var(--cor) 45%,transparent);box-shadow:none}
-#root .tela-principal [class*="elemento-"][class*="rounded-xl"]{background:var(--painel)!important;border:1px solid color-mix(in srgb,var(--cor) 45%,transparent);box-shadow:none}
-#root .tela-principal [class*="elemento-"] :is(.Card-small-header,.Card-small-footer,.Conteudo){border-color:var(--borda)}
+#root .tela-principal :is(.lista-card,.MiniCard-lateral)[class*="elemento-"],
+#root .tela-principal [class*="elemento-"][class*="rounded-xl"]{
+  background:color-mix(in srgb,var(--cor) 11%,#0b0b11)!important;
+  border:1px solid color-mix(in srgb,var(--cor) 60%,transparent);box-shadow:none;
+}
+#root .tela-principal [class*="elemento-"] :is(.Card-small-header,.Card-small-footer,.Conteudo){border-color:color-mix(in srgb,var(--cor) 35%,transparent)}
 #root .tela-principal [class*="elemento-"] .Card-small:hover,
-#root .tela-principal :is(.lista-card,.MiniCard-lateral)[class*="elemento-"]:hover{border-color:var(--cor);box-shadow:0 0 12px color-mix(in srgb,var(--cor) 30%,transparent)}
+#root .tela-principal :is(.lista-card,.MiniCard-lateral)[class*="elemento-"]:hover{border-color:var(--cor);box-shadow:0 0 18px color-mix(in srgb,var(--cor) 35%,transparent)}
+#root .tela-principal .truncate{color:var(--texto)}
 
-/* Cards */
-#root .tela-principal .Card-small-header{font-size:14px}
-#root .tela-principal .Card-small-footer{font-size:12px;height:auto;padding:8px 10px 0;margin-bottom:8px;-webkit-line-clamp:3}
-#root .tela-principal .Card-wrapper:is(:hover,:focus-within){z-index:20}
-#root .tela-principal .Card-wrapper:focus-within .Card-expandido{opacity:1;transform:translateY(-8px);pointer-events:auto}
+/* ───────── Modo Card: o detalhe abre dentro do próprio card, sem cortar ───────── */
+#root .tela-principal .grade-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;width:100%}
+#root .tela-principal .Card-wrapper{width:100%;height:352px}
+#root .tela-principal .Card-small{width:100%;height:100%}
+#root .tela-principal .Card-small:hover{transform:none}
+#root .tela-principal .Card-small-header{font-size:15px;padding:10px 12px}
+#root .tela-principal .Card-small-footer{font-size:12px;color:var(--texto2);height:auto;padding:8px 12px 0;margin-bottom:8px;-webkit-line-clamp:3}
+#root .tela-principal .Card-expandido{inset:0;width:100%;transform:none;overflow-y:auto}
+#root .tela-principal .Card-expandido>.h-40{display:none}
+#root .tela-principal .Card-expandido .Conteudo{display:flex;flex-direction:column;min-height:100%;padding:12px;border-top:0}
+#root .tela-principal .Card-expandido .Card-nome{font-size:16px;flex-shrink:0}
+#root .tela-principal .Card-expandido .info_ritual{grid-template-columns:1fr;gap:2px;font-size:13px}
+#root .tela-principal .Card-expandido .Conteudo>div:last-child{margin-top:auto;flex-direction:column;align-items:stretch;gap:6px}
+#root .tela-principal .Card-wrapper:is(:hover,:focus-within) .Card-expandido{opacity:1;transform:none;pointer-events:auto}
+/* linhas entre título, características, descrição e botão */
+#root .tela-principal .Card-expandido .info_ritual,
+#root .tela-principal .Card-expandido .Conteudo>p,
+#root .tela-principal .Card-expandido .Conteudo>div:last-child{border-top:1px solid color-mix(in srgb,var(--cor) 45%,transparent);padding-top:8px}
+#root .tela-principal .Card-expandido .Card-nome{margin-bottom:8px}
+#root .tela-principal .Card-expandido .info_ritual{margin-bottom:8px}
+#root .tela-principal .Card-expandido .Conteudo>p{-webkit-line-clamp:5;line-height:20px;flex-shrink:0;margin-bottom:8px}
 
-/* Botões */
-#root .tela-principal button[class*="bg-purple"]{background:transparent;border:1px solid var(--destaque);color:#c4c1ff}
-#root .tela-principal button[class*="bg-purple"]:hover{background:var(--destaque);color:#fff}
-#root .tela-principal .criar_ritual{background:var(--destaque);border:1px solid var(--destaque)}
-#root .tela-principal .criar_ritual:first-of-type{background:transparent;border-color:var(--borda)}
-#root .tela-principal .limpar_filtros{background:transparent;color:var(--texto2);font-size:14px}
+/* ───────── Modo Mini ───────── */
+#root .tela-principal .grade-mini{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:14px;width:100%}
+#root .tela-principal .grade-mini>div{margin:0;max-width:none;width:100%;min-width:0}
+#root .tela-principal .grade-mini .Card-nome{min-width:0;margin:0}
+#root .tela-principal .grade-mini>div>div:first-child{flex-direction:column;margin-bottom:10px;min-width:0}
+#root .tela-principal .grade-mini .card-criador{display:block;font-size:12px}
+#root .tela-principal .lista-card .card-criador{min-width:0;max-width:50%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 
-/* Mini / Card / Lista como controle segmentado */
-#root .tela-principal :is(.modo,.mobile-view-toggle){gap:2px;padding:3px;border:1px solid var(--borda);border-radius:10px;margin-top:10px}
-#root .tela-principal :is(.modo,.mobile-view-toggle) .view-toggle-btn{margin:0;background:transparent;border:0;color:var(--texto2)}
-#root .tela-principal :is(.modo,.mobile-view-toggle) .view-toggle-btn.active{background:var(--borda);color:#fff}
+/* ───────── Modo Lista (linhas) ───────── */
+#root .tela-principal .tabela-rituais{width:100%;display:flex;flex-direction:column;gap:4px}
+#root .tela-principal .tabela-rituais{container-type:inline-size}
+#root .tela-principal .linha-ritual{display:grid;grid-template-columns:24px minmax(0,1.6fr) 44px repeat(3,minmax(0,1fr)) minmax(0,1.4fr);gap:10px;align-items:center;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid color-mix(in srgb,var(--cor,transparent) 28%,transparent);background:color-mix(in srgb,var(--cor,#000) 8%,#0b0b11);font-size:14px}
+#root .tela-principal a.linha-ritual:hover{background:color-mix(in srgb,var(--cor) 20%,#0b0b11);border-color:var(--cor)}
+#root .tela-principal .linha-cabecalho{background:transparent;border-color:transparent;color:var(--texto2);min-height:28px;font-size:12px;font-weight:600}
+#root .tela-principal .icone-elemento{position:relative;width:24px;height:24px}
+#root .tela-principal .icone-elemento img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+/* Varia: 5 ícones, 3s cada, com fusão entre um e o próximo */
+#root .tela-principal .icone-varia img{opacity:0;animation:trocar-elemento 15s linear infinite}
+#root .tela-principal .icone-varia img:nth-child(1){animation-delay:-15s}
+#root .tela-principal .icone-varia img:nth-child(2){animation-delay:-12s}
+#root .tela-principal .icone-varia img:nth-child(3){animation-delay:-9s}
+#root .tela-principal .icone-varia img:nth-child(4){animation-delay:-6s}
+#root .tela-principal .icone-varia img:nth-child(5){animation-delay:-3s}
+@keyframes trocar-elemento{0%{opacity:0}7%,20%{opacity:1}27%,100%{opacity:0}}
+#root .tela-principal :is(.linha-nome,.linha-autor,.linha-info){min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#root .tela-principal .linha-nome{font-weight:700}
+#root .tela-principal a.linha-ritual .linha-nome{color:var(--cor)}
+#root .tela-principal :is(.linha-circulo,.linha-info){color:var(--texto2)}
+#root .tela-principal .linha-autor{color:#8b8ba0}
+/* coluna estreita: a linha quebra em duas em vez de esmagar as informações */
+@container (max-width:680px){
+  #root .tela-principal .linha-cabecalho{display:none}
+  #root .tela-principal a.linha-ritual{grid-template-columns:24px repeat(3,minmax(0,1fr));grid-template-areas:"icone nome nome circulo" "icone exec alcance duracao" "icone autor autor autor";row-gap:2px;padding:8px 10px;font-size:13px}
+  #root .tela-principal a.linha-ritual>.icone-elemento{grid-area:icone}
+  #root .tela-principal a.linha-ritual>.linha-nome{grid-area:nome}
+  #root .tela-principal a.linha-ritual>.linha-circulo{grid-area:circulo;text-align:right}
+  #root .tela-principal a.linha-ritual>.linha-exec{grid-area:exec}
+  #root .tela-principal a.linha-ritual>.linha-alcance{grid-area:alcance}
+  #root .tela-principal a.linha-ritual>.linha-duracao{grid-area:duracao}
+  #root .tela-principal a.linha-ritual>.linha-autor{grid-area:autor}
+}
+#root .tela-principal .estado-vazio{margin-top:64px;color:var(--texto2)}
 
-/* Filtros */
-#root .tela-principal .filtro .botao_lista{display:flex;justify-content:space-between;align-items:center;min-height:40px;padding:8px 12px;border:1px solid var(--borda);border-radius:8px;font-size:14px}
-#root .tela-principal .filtro .botao_lista::after{content:"▾";color:#fff}
+/* Descrições justificadas (Max e Card). hyphens depende do dicionário pt-BR do navegador (lang no index.html) */
+#root .tela-principal :is(.lista-card .descricao,.Card-small-footer,.Card-expandido .Conteudo>p){text-align:justify;hyphens:auto;hyphenate-limit-chars:6 3 3}
+/* Max: até 6 linhas (o Card mostra 3, ou 5 no detalhe) */
+#root .tela-principal .lista-card .descricao{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden;overflow-wrap:anywhere}
+
+/* ───────── Botões ───────── */
+/* "Ver mais": tingido com a cor do elemento (azul de "Criar ritual" como reserva) */
+#root .tela-principal button[class*="bg-purple"]{background:color-mix(in srgb,var(--cor,#5c7cff) 16%,#0b0b11);border:1px solid color-mix(in srgb,var(--cor,#5c7cff) 60%,transparent);color:var(--texto);font-weight:600;padding:6px 12px}
+#root .tela-principal button[class*="bg-purple"]:is(:hover,:focus-visible){background:color-mix(in srgb,var(--cor,#5c7cff) 34%,#0b0b11);border-color:var(--cor,#5c7cff);opacity:1;transform:none}
+#root .tela-principal button[class*="bg-purple"]:active{background:color-mix(in srgb,var(--cor,#5c7cff) 46%,#0b0b11)}
+#root .tela-principal .criar_ritual{margin:0;background:#2b50e8;border:1px solid #5c7cff;color:#fff;font-weight:700}
+#root .tela-principal .criar_ritual:hover{background:#3d63ff}
+#root .tela-principal .mobile-action-bar>.criar_ritual:first-child{background:transparent;border-color:var(--borda);color:var(--texto)}
+#root .tela-principal .limpar_filtros{background:transparent;color:var(--texto2);font-size:13px;padding:4px 8px}
+
+/* ───────── Seletor de modo ───────── */
+#root .tela-principal :is(.modo,.mobile-view-toggle){gap:2px;padding:3px;margin:12px 0 0;border:1px solid var(--borda);border-radius:10px;background:var(--fundo)}
+#root .tela-principal :is(.modo,.mobile-view-toggle) .view-toggle-btn{flex:1;min-width:0;flex-direction:column;gap:3px;margin:0;padding:7px 0;background:transparent;border:0;border-radius:7px;color:var(--texto2);font-size:11px}
+#root .tela-principal :is(.modo,.mobile-view-toggle) .view-toggle-btn.active{background:var(--elevado);color:var(--texto)}
+
+/* ───────── Filtros ───────── */
+#root .tela-principal .header_filtros{border-color:var(--borda)}
+#root .tela-principal .div_filtros{border:0;padding:0}
+#root .tela-principal .div_pesquisa{flex:1;width:auto;min-width:0}
+#root .tela-principal .pesquisa{background:var(--fundo);border-color:var(--borda);color:var(--texto);padding-right:36px}
+/* Ordenação: modo (largo) + direção (quadrado, alinhado ao botão de favoritos) */
+#root .tela-principal .ordenacao{display:flex;gap:6px;margin-top:8px}
+#root .tela-principal .ordenacao button{display:flex;align-items:center;justify-content:center;gap:8px;height:42px;margin:0;padding:0 12px;background:var(--fundo);border:1px solid var(--borda);border-radius:6px;color:var(--texto);font-size:13px;transform:none;opacity:1}
+#root .tela-principal .ordenacao button:hover{background:var(--elevado)}
+#root .tela-principal .ordenacao .ordenacao-modo{flex:1;min-width:0;justify-content:flex-start}
+#root .tela-principal .ordenacao .ordenacao-direcao{width:42px;flex-shrink:0;padding:0}
+
+/* Uma linha por filtro: nome à esquerda, valor escolhido à direita; as opções abrem em chips */
+#root .tela-principal .filtro{display:grid;gap:0;margin-top:6px}
+#root .tela-principal .filtro_elemento{margin-top:14px}
+#root .tela-principal .filtro>*{grid-area:1/1;min-width:0}
+/* o nome fica sobre o botão e deixa o clique passar */
+#root .tela-principal .filtro>h2{align-self:start;position:relative;z-index:1;height:40px;display:flex;align-items:center;padding-left:12px;font-size:13px;color:var(--texto2);pointer-events:none}
+#root .tela-principal .filtro button{--cor:#e9e9f2}
+#root .tela-principal .filtro .elemento_sangue{--cor:#ff3b4e}
+#root .tela-principal .filtro .elemento_conhecimento{--cor:#ffc21f}
+#root .tela-principal .filtro .elemento_energia{--cor:#bd66ff}
+#root .tela-principal .filtro .elemento_morte{--cor:#c5ccda}
+#root .tela-principal .filtro .elemento_medo{--cor:#2fc0ff}
+#root .tela-principal .filtro .elemento_varia{--cor:#35e08f}
+#root .tela-principal .filtro .botao_lista{display:flex;justify-content:flex-end;align-items:center;gap:8px;height:40px;padding:0 12px;border:1px solid var(--borda);border-radius:8px;font-size:13px}
+#root .tela-principal .filtro .botao_lista::after{content:"▾";color:var(--texto2)}
+#root .tela-principal .filtro .botao_lista[aria-expanded="true"]::after{content:"▴"}
+#root .tela-principal .filtro .botao_lista:is([class*="elemento_"],[class*="circulo_"],[class*="execucao_"],[class*="alcance_"]){background:color-mix(in srgb,var(--cor) 18%,#0b0b11);border-color:var(--cor)}
+#root .tela-principal .filtro .botao_lista:hover{border-color:color-mix(in srgb,var(--cor) 70%,transparent);opacity:1;transform:none}
 #root .tela-principal .filtro .botao_lista:not([class*="elemento_"]):not([class*="circulo_"]):not([class*="execucao_"]):not([class*="alcance_"]){background:var(--fundo)}
-#root .tela-principal .filtro .lista{max-height:240px;overflow-y:auto;z-index:40;margin:4px 0 0}
-#root .tela-principal .filtro .lista button{padding:9px 12px;font-size:14px;transform:none}
-#root .tela-principal :is(button,input):focus-visible{outline:2px solid #a5a0ff;outline-offset:2px}
+/* lista abre no fluxo: empurra o conteúdo em vez de ser cortada pela rolagem */
+#root .tela-principal .filtro .lista{position:static;margin:0;background:transparent;border:0;overflow:visible}
+#root .tela-principal .filtro .lista.show{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 4px}
+#root .tela-principal .filtro .lista button{display:flex;align-items:center;justify-content:center;gap:6px;width:auto;flex:1 0 auto;min-height:30px;padding:3px 9px;font-size:12.5px;background:var(--fundo);border:1px solid var(--borda);border-radius:7px;color:var(--texto2)}
+#root .tela-principal .filtro .lista button:hover{color:var(--texto);border-color:color-mix(in srgb,var(--cor) 55%,transparent);background:var(--elevado);opacity:1;transform:none}
+#root .tela-principal .filtro .lista button[aria-pressed="true"]{color:var(--texto);font-weight:700;border-color:var(--cor);background:color-mix(in srgb,var(--cor) 18%,#0b0b11)}
+#root .tela-principal .filtro .lista button[class^="elemento_"]::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--cor)}
 
-/* Desktop */
+/* ───────── Meus rituais (índice compacto) ───────── */
+#root .tela-principal .titulo-meus{display:flex;justify-content:space-between;margin:14px 0 8px;font-size:14px;font-weight:700}
+#root .tela-principal .titulo-meus span{color:var(--texto2)}
+#root .tela-principal .MiniCard-lateral{display:grid;grid-template-columns:40px minmax(0,1fr) auto;column-gap:10px;align-items:center;margin:0 0 6px;padding:8px}
+#root .tela-principal .MiniCard-lateral>.flex{display:contents}
+#root .tela-principal .MiniCard-lateral>div>span{display:none}
+#root .tela-principal .MiniCard-lateral .Card-nome{grid-column:2;grid-row:1;margin:0;font-size:14px;min-width:0}
+#root .tela-principal .MiniCard-lateral .w-32{grid-column:1;grid-row:1/3;width:40px;height:40px;font-size:8px;text-align:center}
+#root .tela-principal .MiniCard-lateral .flex-1{display:contents}
+#root .tela-principal .MiniCard-lateral .grid{grid-column:2;grid-row:2;font-size:12px}
+#root .tela-principal .MiniCard-lateral .grid p:not(:first-child){display:none}
+#root .tela-principal .MiniCard-lateral .flex-1>div:last-child{display:flex;grid-column:3;grid-row:1/3;margin:0}
+
+#root .tela-principal .mostrar-mais{width:100%;margin:6px 0 2px;padding:8px;background:var(--fundo);border:1px solid var(--borda);border-radius:8px;color:var(--texto);font-size:13px;font-weight:600}
+#root .tela-principal .mostrar-mais:hover{background:var(--elevado)}
+#root .tela-principal .mostrar-mais:disabled{opacity:.6;cursor:wait}
+
+/* ───────── Desktop: colunas com rolagem independente ───────── */
 @media (min-width:769px){
-  #root .tela-principal.title{display:grid;grid-template-columns:280px minmax(0,1fr) 300px;gap:24px;padding:24px;align-items:start}
-  #root .tela-principal .div_Lateral{width:auto}
-  #root .tela-principal .div_Lateral--filtro{position:sticky;top:16px;z-index:30}
-  #root .tela-principal .div_Lateral--direita{position:sticky;top:16px;max-height:calc(100vh - 32px)}
-  #root .tela-principal .div_Lateral--direita>div:last-child{overflow-y:auto;min-height:0;padding:2px}
-  #root .tela-principal .grid.w-\[670px\]{width:100%;grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
-  #root .tela-principal .lista-card{display:grid;grid-template-columns:200px minmax(0,1fr)}
+  #root .tela-principal.title{display:grid;grid-template-columns:256px minmax(0,1fr) 272px;grid-template-rows:minmax(0,1fr);gap:16px;padding:16px;height:calc(100dvh - var(--header));min-height:0;overflow:hidden;align-items:stretch}
+  #root .tela-principal .div_Lateral{width:auto;height:auto;min-height:0}
+  #root .tela-principal .div_Lateral--filtro{display:block;grid-column:1;grid-row:1;align-self:start;max-height:100%;overflow-y:auto}
+  /* position:relative impede que elementos absolutos estiquem a página */
+  #root .tela-principal :is(.coluna-centro,.lista-meus,.div_Lateral--filtro){position:relative}
+  #root .tela-principal .coluna-centro{grid-column:2;grid-row:1;min-height:0;overflow-y:auto;justify-content:flex-start;padding:2px 6px 2px 2px}
+  #root .tela-principal .div_Lateral--direita{grid-column:3;grid-row:1;overflow:hidden}
+  #root .tela-principal .div_criar_ritual{gap:8px;flex-shrink:0;border-color:var(--borda)}
+  #root .tela-principal .lista-meus{flex:1;min-height:0;overflow-y:auto;padding-right:4px}
+  #root .tela-principal .lista-meus,
+  #root .tela-principal .coluna-centro,
+  #root .tela-principal .div_Lateral--filtro{scrollbar-width:thin;scrollbar-color:var(--borda) transparent}
+  #root .tela-principal .coluna-centro>*{flex-shrink:0}
+
+  /* Modo Max */
+  #root .tela-principal .lista-card{display:grid;grid-template-columns:200px minmax(0,1fr);flex-shrink:0}
+  #root .tela-principal .lista-card:hover{transform:none}
   #root .tela-principal .lista-card>.h-40{height:100%;position:relative}
   #root .tela-principal .lista-card>.h-40>img{position:absolute;inset:0}
-  #root .tela-principal .lista-card>.Conteudo{border-top:0}
-  #root .tela-principal .MiniCard-lateral{margin-bottom:8px;padding:10px}
-  #root .tela-principal .MiniCard-lateral>.flex>span,
-  #root .tela-principal .MiniCard-lateral .grid{display:none}
-  #root .tela-principal .MiniCard-lateral .Card-nome{font-size:14px;margin-bottom:6px}
-  #root .tela-principal .MiniCard-lateral .w-32{width:56px;height:56px}
-  #root .tela-principal .MiniCard-lateral .flex-1{justify-content:flex-end}
+  #root .tela-principal .lista-card>.Conteudo{border-top:0;min-width:0}
 }
 
-/* Telas médias */
+/* shortcut: abaixo de 1180px filtros e Meus rituais dividem a coluna (filtros com a altura do conteúdo, rolam só se faltar espaço), rever se telas baixas nessa largura forem comuns */
 @media (min-width:769px) and (max-width:1180px){
-  #root .tela-principal.title{grid-template-columns:260px minmax(0,1fr)}
-  #root .tela-principal .div_Lateral--direita{grid-column:2;position:static;max-height:420px}
-  #root .tela-principal .flex.gap-4.justify-center{flex-wrap:wrap}
+  #root .tela-principal.title{grid-template-columns:250px minmax(0,1fr);grid-template-rows:minmax(0,max-content) minmax(160px,1fr)}
+  #root .tela-principal .coluna-centro{grid-row:1/3}
+  #root .tela-principal .div_Lateral--direita{grid-column:1;grid-row:2}
 }
 
-/* Mobile */
+/* ───────── Desktop: ajustes da lateral e da tabela ───────── */
+@media (min-width:769px){
+  /* Favoritos: mesma caixa do campo de busca */
+  #root .tela-principal button[title="Somente favoritos"]{display:grid;place-items:center;width:42px;flex-shrink:0;margin:10px 0 0 6px;padding:0;background:var(--fundo);border:1px solid var(--borda);border-radius:6px}
+
+  /* Cabeçalho da tabela continua visível durante a rolagem */
+  #root .tela-principal .linha-cabecalho{position:sticky;top:-2px;z-index:2;background:var(--fundo);border-radius:0}
+
+  /* Meus rituais: a linha inteira é o "Ver mais" */
+  #root .tela-principal .lista-meus .MiniCard-lateral{position:relative;grid-template-columns:40px minmax(0,1fr);margin-bottom:4px}
+  #root .tela-principal .lista-meus .MiniCard-lateral[class*="elemento-"]{border-color:color-mix(in srgb,var(--cor) 25%,transparent)}
+  #root .tela-principal .lista-meus .MiniCard-lateral[class*="elemento-"]:is(:hover,:focus-within){border-color:var(--cor);box-shadow:none}
+  #root .tela-principal .MiniCard-lateral .flex-1>div:last-child{position:absolute;inset:0;grid-area:auto}
+  #root .tela-principal .MiniCard-lateral .flex-1>div:last-child button{width:100%;height:100%;margin:0;padding:0;background:transparent;border:0;color:transparent;opacity:1;transform:none}
+}
+
+/* ───────── Mobile ───────── */
 @media (max-width:768px){
-  #root .tela-principal.title>.flex.flex-col.items-center.gap-4.flex-1{grid-template-columns:repeat(2,minmax(0,1fr))!important;width:100%;min-width:0}
+  #root .App:has(.tela-principal,.ritual-page)>header{height:auto;min-height:52px;padding:8px 12px}
+  #root .App:has(.tela-principal,.ritual-page)>header nav::before{display:none}
+  #root .App:has(.tela-principal,.ritual-page)>header a{padding:6px 10px;font-size:13px}
+  #root .tela-principal.title>.coluna-centro{display:flex!important;flex-direction:column;width:100%;min-width:0}
   #root .tela-principal .mobile-action-bar{min-width:0}
-  #root .tela-principal .Card-wrapper,
-  #root .tela-principal .Card-small{width:100%}
+  #root .tela-principal .grade-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  #root .tela-principal .Card-wrapper{height:240px}
+  #root .tela-principal .filtro .lista button{min-height:40px}
 }
 
 @media (prefers-reduced-motion:reduce){
   #root .tela-principal,
-  #root .tela-principal *{animation:none!important;transition:none!important}
-  #root .tela-principal :is(button,.Card-small,.lista-card):hover{transform:none}
+  /* a fusão dos ícones de Varia fica: só muda opacidade, sem movimento */
+  #root .tela-principal *:not(.icone-varia img){animation:none!important;transition:none!important}
 }

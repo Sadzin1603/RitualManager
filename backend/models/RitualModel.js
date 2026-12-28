@@ -46,6 +46,20 @@ export const getAll = async (params) => {
     return {data,error}
 };
 
+// Uma pagina dos rituais do criador, do mais recente para o mais antigo, com o total existente
+export const getPageByCreator = async (creator, offset, limit) => {
+    const { data, error, count } = await supabase
+        .from('Rituais')
+        .select(`*,creator:Clients (id,name)`, { count: 'exact' })
+        .eq('creator', creator)
+        .order('created_at', { ascending: false })
+        .order('id', { ascending: false })
+        .range(offset, offset + limit - 1)
+
+    if (error) throw new Error(error.message)
+    return { rituais: data, total: count }
+};
+
 export const changeOne = async (id,status) => {
     const query = supabase
                     .from('Rituais')

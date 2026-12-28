@@ -12,6 +12,10 @@ router
     .delete(verifyToken,controller.delete)//deleta a pessoa pelo id
 
 router
+    .route("/me/rituais")
+    .get(verifyToken,controller.getMeusRituais)//rituais da conta autenticada, paginados
+
+router
     .route("/:id/rituais")
     .get(controller.getRituais)//pega os rituais feitos pela pessoa
 

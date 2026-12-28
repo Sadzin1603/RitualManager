@@ -1,8 +1,17 @@
 import { useEffect, useState, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { jwtDecode } from 'jwt-decode';
+import { ArrowDownAZ, ArrowDownWideNarrow, ArrowUpWideNarrow, Atom, CalendarClock, CircleDot } from 'lucide-react';
+import { MODOS_ORDEM, ordenarRituais, type ModoOrdem } from '../lib/ordenacao';
 
-function Filtro({rituais, setRituaisFiltrados, viewMode, setViewMode} : { rituais: any[]; setRituaisFiltrados: (rituais: any[]) => void; viewMode: string; setViewMode: (mode: string) => void }) {
+const ORDEM = {
+    cronologico: { nome: "Cronológico", Icone: CalendarClock, crescente: "do mais antigo ao mais recente", decrescente: "do mais recente ao mais antigo" },
+    circulo: { nome: "Círculo", Icone: CircleDot, crescente: "do 1° ao 4° círculo", decrescente: "do 4° ao 1° círculo" },
+    elemento: { nome: "Elemento", Icone: Atom, crescente: "de Sangue a Varia", decrescente: "de Varia a Sangue" },
+    alfabetico: { nome: "Alfabético", Icone: ArrowDownAZ, crescente: "de A a Z", decrescente: "de Z a A" },
+};
+
+function Filtro({rituais, setRituaisFiltrados, viewMode, setViewMode, modosPrincipal = false} : { rituais: any[]; setRituaisFiltrados: (rituais: any[]) => void; viewMode: string; setViewMode: (mode: string) => void; modosPrincipal?: boolean }) {
     const [openList, setOpenList] = useState<string | null>(null);
     const [elemento, setElemento] = useState("Todos");
     const [circulo, setCirculo] = useState("Todos");
@@ -10,15 +19,22 @@ function Filtro({rituais, setRituaisFiltrados, viewMode, setViewMode} : { rituai
     const [alcance, setAlcance] = useState("Todos");
     const [searchNome, setSearchNome] = useState("");
     const [somenteFavoritos, setSomenteFavoritos] = useState(false);
+    const [modoOrdem, setModoOrdem] = useState<ModoOrdem>("cronologico");
+    const [crescente, setCrescente] = useState(true);
+    const ordem = ORDEM[modoOrdem];
+    const descricaoDirecao = `${crescente ? "Crescente" : "Decrescente"}: ${ordem[crescente ? "crescente" : "decrescente"]}`;
 
-    const { data: rituaisFavoritados } = useQuery({
+    const { data: rituaisFavoritados, isError: erroFavoritos } = useQuery({
         queryKey: ['rituais_favoritados'],
         queryFn: async () => {
             const token = localStorage.getItem("token") || '';
-            const res = await fetch(`http://localhost:3000/user/${(jwtDecode(token) as any).id}/rituais/favorites`, {
+            const res = await fetch(`${import.meta.env.VITE_API_URL}/user/${(jwtDecode(token) as any).id}/rituais/favorites`, {
                 headers: { Authorization: `Bearer ${token}` }
             });
-            return res.json();
+            if (!res.ok) throw new Error("Erro ao buscar favoritos");
+            const favoritos = await res.json();
+            if (!Array.isArray(favoritos)) throw new Error("Resposta inválida ao buscar favoritos");
+            return favoritos;
         },
         enabled: somenteFavoritos,
     });
@@ -131,8 +147,41 @@ function Filtro({rituais, setRituaisFiltrados, viewMode, setViewMode} : { rituai
         );
     });
 
-    setRituaisFiltrados(filtrados || []);
-}, [rituais, searchNome, elemento, circulo, execucao, alcance, somenteFavoritos, favoritosIds]);
+    setRituaisFiltrados(ordenarRituais(filtrados || [], modoOrdem, crescente));
+}, [rituais, searchNome, elemento, circulo, execucao, alcance, somenteFavoritos, favoritosIds, modoOrdem, crescente]);
+    const linhaPesquisa = (
+                    <div className='flex'>
+                    {/* Campo de pesquisa ritual*/}
+                    <div className="div_pesquisa">
+                        <input
+                            className="pesquisa"
+                            type="text"
+                            placeholder="Nome do ritual..."
+                            value={searchNome}
+                            onChange={(e) => setSearchNome(e.target.value)}
+                        />
+                        <button>
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="icone_pesquisa">
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                            </svg>
+                        </button>
+                    </div>
+                    
+                    {/* Botão de faforitos */}
+                    <button
+                            className={`bg-[#0c0c0c] rounded-lg p-2 mt-2 ml-2 ${somenteFavoritos ? "ring-1 ring-red-500" : ""}`}
+                            onClick={() => setSomenteFavoritos((prev) => !prev)}
+                            title="Somente favoritos"
+                            aria-label="Somente favoritos"
+                            aria-pressed={somenteFavoritos}
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" fill={somenteFavoritos ? "red" : "none"} viewBox="0 0 24 24" strokeWidth={1.5} stroke={somenteFavoritos ? "red" : "currentColor"} className="size-6">
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M21 8.25c0-2.485-2.239-4.5-5-4.5-1.74 0-3.273.8-4 2.019-.727-1.22-2.26-2.019-4-2.019-2.761 0-5 2.015-5 4.5 0 7.22 9 12 9 12s9-4.78 9-12Z" />
+                            </svg>
+                        </button>
+                    </div>
+    );
+
     return(
         <div className="div_filtros">
                     {/* Header */}
@@ -142,6 +191,9 @@ function Filtro({rituais, setRituaisFiltrados, viewMode, setViewMode} : { rituai
                             Limpar
                         </button>
                     </nav>
+
+                    {/* Na Principal a pesquisa vem antes dos modos; no Perfil, depois */}
+                    {modosPrincipal && linhaPesquisa}
 
                     {/* Botões de visualização */}
                     <div className="modo view-toggle-group">
@@ -183,41 +235,55 @@ function Filtro({rituais, setRituaisFiltrados, viewMode, setViewMode} : { rituai
                                 localStorage.setItem('ListMode', "lista")
                                 setViewMode("lista")}}
                             aria-pressed={viewMode === "lista"}
-                            title="Lista"
+                            title={modosPrincipal ? "Max" : "Lista"}
                         >
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" style={{width:18,height:18}}><line x1="3" y1="6" x2="21" y2="6" /><line x1="3" y1="12" x2="21" y2="12" /><line x1="3" y1="18" x2="21" y2="18" /></svg>
-                            Lista
+                            {modosPrincipal ? (
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinejoin="round"><rect x="3" y="4" width="18" height="7" rx="2" /><rect x="3" y="13" width="18" height="7" rx="2" /></svg>
+                            ) : (
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" style={{width:18,height:18}}><line x1="3" y1="6" x2="21" y2="6" /><line x1="3" y1="12" x2="21" y2="12" /><line x1="3" y1="18" x2="21" y2="18" /></svg>
+                            )}
+                            {modosPrincipal ? "Max" : "Lista"}
                         </button>
+                        {modosPrincipal && (
+                            <button
+                                type="button"
+                                className={`view-toggle-btn ${viewMode === "tabela" ? "active" : ""}`}
+                                onClick={() => setViewMode("tabela")}
+                                aria-pressed={viewMode === "tabela"}
+                                title="Lista"
+                            >
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round"><line x1="3" y1="6" x2="21" y2="6" /><line x1="3" y1="12" x2="21" y2="12" /><line x1="3" y1="18" x2="21" y2="18" /></svg>
+                                Lista
+                            </button>
+                        )}
                     </div>
 
-                    <div className='flex'>
-                    {/* Campo de pesquisa ritual*/}
-                    <div className="div_pesquisa">
-                        <input
-                            className="pesquisa"
-                            type="text"
-                            placeholder="Nome do ritual..."
-                            value={searchNome}
-                            onChange={(e) => setSearchNome(e.target.value)}
-                        />
-                        <button>
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="icone_pesquisa">
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
-                            </svg>
-                        </button>
-                    </div>
-                    
-                    {/* Botão de faforitos */}
-                    <button
-                            className={`bg-[#0c0c0c] rounded-lg p-2 mt-2 ml-2 ${somenteFavoritos ? "ring-1 ring-red-500" : ""}`}
-                            onClick={() => setSomenteFavoritos((prev) => !prev)}
-                            title="Somente favoritos"
-                        >
-                            <svg xmlns="http://www.w3.org/2000/svg" fill={somenteFavoritos ? "red" : "none"} viewBox="0 0 24 24" strokeWidth={1.5} stroke={somenteFavoritos ? "red" : "currentColor"} className="size-6">
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M21 8.25c0-2.485-2.239-4.5-5-4.5-1.74 0-3.273.8-4 2.019-.727-1.22-2.26-2.019-4-2.019-2.761 0-5 2.015-5 4.5 0 7.22 9 12 9 12s9-4.78 9-12Z" />
-                            </svg>
-                        </button>
-                    </div>
+                    {!modosPrincipal && linhaPesquisa}
+                    {somenteFavoritos && erroFavoritos && <p className="text-sm text-red-400" role="alert">Não foi possível carregar os favoritos.</p>}
+
+                    {modosPrincipal && (
+                        <div className="ordenacao">
+                            <button
+                                type="button"
+                                className="ordenacao-modo"
+                                onClick={() => setModoOrdem((atual) => MODOS_ORDEM[(MODOS_ORDEM.indexOf(atual) + 1) % MODOS_ORDEM.length]!)}
+                                title={`Ordenar por: ${ordem.nome} (clique para alternar)`}
+                                aria-label={`Ordenar por: ${ordem.nome}. Clique para alternar o modo`}
+                            >
+                                <ordem.Icone size={18} aria-hidden="true" />
+                                {ordem.nome}
+                            </button>
+                            <button
+                                type="button"
+                                className="ordenacao-direcao"
+                                onClick={() => setCrescente((atual) => !atual)}
+                                title={descricaoDirecao}
+                                aria-label={`${descricaoDirecao}. Clique para inverter`}
+                            >
+                                {crescente ? <ArrowUpWideNarrow size={20} aria-hidden="true" /> : <ArrowDownWideNarrow size={20} aria-hidden="true" />}
+                            </button>
+                        </div>
+                    )}
 
                     {/* Filtro de Elemento */}
                     <div className="filtro filtro_elemento">
@@ -228,6 +294,7 @@ function Filtro({rituais, setRituaisFiltrados, viewMode, setViewMode} : { rituai
                                 type="button"
                                 aria-expanded={openList === "elemento"}
                                 aria-controls="lista_elemento_filtro"
+                                aria-label={`Elemento: ${elemento}`}
                                 onClick={() => toggleList("elemento")}
                             >
                                 {elemento}
@@ -236,13 +303,13 @@ function Filtro({rituais, setRituaisFiltrados, viewMode, setViewMode} : { rituai
                                 id="lista_elemento_filtro"
                                 className={`lista ${openList === "elemento" ? "show" : ""}`}
                             >
-                                <button type="button" onClick={() => selectElemento("Todos")}>Todos</button>
-                                <button className="elemento_sangue" type="button" onClick={() => selectElemento("Sangue")}>Sangue</button>
-                                <button className="elemento_conhecimento" type="button" onClick={() => selectElemento("Conhecimento")}>Conhecimento</button>
-                                <button className="elemento_energia" type="button" onClick={() => selectElemento("Energia")}>Energia</button>
-                                <button className="elemento_morte" type="button" onClick={() => selectElemento("Morte")}>Morte</button>
-                                <button className="elemento_medo" type="button" onClick={() => selectElemento("Medo")}>Medo</button>
-                                <button className="elemento_varia" type="button" onClick={() => selectElemento("Varia")}>Varia</button>
+                                <button type="button" aria-pressed={elemento === "Todos"} onClick={() => selectElemento("Todos")}>Todos</button>
+                                <button className="elemento_sangue" type="button" aria-pressed={elemento === "Sangue"} onClick={() => selectElemento("Sangue")}>Sangue</button>
+                                <button className="elemento_conhecimento" type="button" aria-pressed={elemento === "Conhecimento"} onClick={() => selectElemento("Conhecimento")}>Conhecimento</button>
+                                <button className="elemento_energia" type="button" aria-pressed={elemento === "Energia"} onClick={() => selectElemento("Energia")}>Energia</button>
+                                <button className="elemento_morte" type="button" aria-pressed={elemento === "Morte"} onClick={() => selectElemento("Morte")}>Morte</button>
+                                <button className="elemento_medo" type="button" aria-pressed={elemento === "Medo"} onClick={() => selectElemento("Medo")}>Medo</button>
+                                <button className="elemento_varia" type="button" aria-pressed={elemento === "Varia"} onClick={() => selectElemento("Varia")}>Varia</button>
                             </div>
                         </div>
                     </div>
@@ -256,6 +323,7 @@ function Filtro({rituais, setRituaisFiltrados, viewMode, setViewMode} : { rituai
                                 type="button"
                                 aria-expanded={openList === "circulo"}
                                 aria-controls="lista_circulo_filtro"
+                                aria-label={`Círculo: ${circulo}`}
                                 onClick={() => toggleList("circulo")}
                             >
                                 {circulo}
@@ -264,11 +332,11 @@ function Filtro({rituais, setRituaisFiltrados, viewMode, setViewMode} : { rituai
                                 id="lista_circulo_filtro"
                                 className={`lista ${openList === "circulo" ? "show" : ""}`}
                             >
-                                <button type="button" onClick={() => selectCirculo("Todos")}>Todos</button>
-                                <button className="circulo_1" type="button" onClick={() => selectCirculo("1° Circulo (1 PE)")}>1° Circulo</button>
-                                <button className="circulo_2" type="button" onClick={() => selectCirculo("2° Circulo (3 PE)")}>2° Circulo</button>
-                                <button className="circulo_3" type="button" onClick={() => selectCirculo("3° Circulo (6 PE)")}>3° Circulo</button>
-                                <button className="circulo_4" type="button" onClick={() => selectCirculo("4° Circulo (10 PE)")}>4° Circulo</button>
+                                <button type="button" aria-pressed={circulo === "Todos"} onClick={() => selectCirculo("Todos")}>Todos</button>
+                                <button className="circulo_1" type="button" aria-pressed={circulo === "1° Circulo (1 PE)"} onClick={() => selectCirculo("1° Circulo (1 PE)")}>1° Circulo</button>
+                                <button className="circulo_2" type="button" aria-pressed={circulo === "2° Circulo (3 PE)"} onClick={() => selectCirculo("2° Circulo (3 PE)")}>2° Circulo</button>
+                                <button className="circulo_3" type="button" aria-pressed={circulo === "3° Circulo (6 PE)"} onClick={() => selectCirculo("3° Circulo (6 PE)")}>3° Circulo</button>
+                                <button className="circulo_4" type="button" aria-pressed={circulo === "4° Circulo (10 PE)"} onClick={() => selectCirculo("4° Circulo (10 PE)")}>4° Circulo</button>
                             </div>
                         </div>
                     </div>
@@ -282,6 +350,7 @@ function Filtro({rituais, setRituaisFiltrados, viewMode, setViewMode} : { rituai
                                 type="button"
                                 aria-expanded={openList === "execucao"}
                                 aria-controls="lista_execucao_filtro"
+                                aria-label={`Execução: ${execucao}`}
                                 onClick={() => toggleList("execucao")}
                             >
                                 {execucao}
@@ -290,12 +359,12 @@ function Filtro({rituais, setRituaisFiltrados, viewMode, setViewMode} : { rituai
                                 id="lista_execucao_filtro"
                                 className={`lista ${openList === "execucao" ? "show" : ""}`}
                             >
-                                <button type="button" onClick={() => selectExecucao("Todos")}>Todos</button>
-                                <button className="execucao_completa" type="button" onClick={() => selectExecucao("Completa")}>Completa</button>
-                                <button className="execucao_padrao" type="button" onClick={() => selectExecucao("Padrão")}>Padrão</button>
-                                <button className="execucao_movimento" type="button" onClick={() => selectExecucao("Movimento")}>Movimento</button>
-                                <button className="execucao_reacao" type="button" onClick={() => selectExecucao("Reação")}>Reação</button>
-                                <button className="execucao_livre" type="button" onClick={() => selectExecucao("Livre")}>Livre</button>
+                                <button type="button" aria-pressed={execucao === "Todos"} onClick={() => selectExecucao("Todos")}>Todos</button>
+                                <button className="execucao_completa" type="button" aria-pressed={execucao === "Completa"} onClick={() => selectExecucao("Completa")}>Completa</button>
+                                <button className="execucao_padrao" type="button" aria-pressed={execucao === "Padrão"} onClick={() => selectExecucao("Padrão")}>Padrão</button>
+                                <button className="execucao_movimento" type="button" aria-pressed={execucao === "Movimento"} onClick={() => selectExecucao("Movimento")}>Movimento</button>
+                                <button className="execucao_reacao" type="button" aria-pressed={execucao === "Reação"} onClick={() => selectExecucao("Reação")}>Reação</button>
+                                <button className="execucao_livre" type="button" aria-pressed={execucao === "Livre"} onClick={() => selectExecucao("Livre")}>Livre</button>
                             </div>
                         </div>
                     </div>
@@ -309,6 +378,7 @@ function Filtro({rituais, setRituaisFiltrados, viewMode, setViewMode} : { rituai
                                 type="button"
                                 aria-expanded={openList === "alcance"}
                                 aria-controls="lista_alcance_filtro"
+                                aria-label={`Alcance: ${alcance}`}
                                 onClick={() => toggleList("alcance")}
                             >
                                 {alcance}
@@ -317,14 +387,14 @@ function Filtro({rituais, setRituaisFiltrados, viewMode, setViewMode} : { rituai
                                 id="lista_alcance_filtro"
                                 className={`lista ${openList === "alcance" ? "show" : ""}`}
                             >
-                                <button type="button" onClick={() => selectAlcance("Todos")}>Todos</button>
-                                <button className="alcance_pessoal" type="button" onClick={() => selectAlcance("Pessoal")}>Pessoal</button>
-                                <button className="alcance_toque" type="button" onClick={() => selectAlcance("Toque")}>Toque</button>
-                                <button className="alcance_curto" type="button" onClick={() => selectAlcance("Curto (9m)")}>Curto (9m)</button>
-                                <button className="alcance_medio" type="button" onClick={() => selectAlcance("Médio (18m)")}>Médio (18m)</button>
-                                <button className="alcance_longo" type="button" onClick={() => selectAlcance("Longo (36m)")}>Longo (36m)</button>
-                                <button className="alcance_extremo" type="button" onClick={() => selectAlcance("Extremo (90m)")}>Extremo (90m)</button>
-                                <button className="alcance_ilimitado" type="button" onClick={() => selectAlcance("Ilimitado")}>Ilimitado</button>
+                                <button type="button" aria-pressed={alcance === "Todos"} onClick={() => selectAlcance("Todos")}>Todos</button>
+                                <button className="alcance_pessoal" type="button" aria-pressed={alcance === "Pessoal"} onClick={() => selectAlcance("Pessoal")}>Pessoal</button>
+                                <button className="alcance_toque" type="button" aria-pressed={alcance === "Toque"} onClick={() => selectAlcance("Toque")}>Toque</button>
+                                <button className="alcance_curto" type="button" aria-pressed={alcance === "Curto (9m)"} onClick={() => selectAlcance("Curto (9m)")}>Curto (9m)</button>
+                                <button className="alcance_medio" type="button" aria-pressed={alcance === "Médio (18m)"} onClick={() => selectAlcance("Médio (18m)")}>Médio (18m)</button>
+                                <button className="alcance_longo" type="button" aria-pressed={alcance === "Longo (36m)"} onClick={() => selectAlcance("Longo (36m)")}>Longo (36m)</button>
+                                <button className="alcance_extremo" type="button" aria-pressed={alcance === "Extremo (90m)"} onClick={() => selectAlcance("Extremo (90m)")}>Extremo (90m)</button>
+                                <button className="alcance_ilimitado" type="button" aria-pressed={alcance === "Ilimitado"} onClick={() => selectAlcance("Ilimitado")}>Ilimitado</button>
                             </div>
                         </div>
                     </div>

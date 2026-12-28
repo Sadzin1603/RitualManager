@@ -12,7 +12,7 @@ const elementoClasse: Record<string, string> = {
 
 type ViewMode = "card" | "mini" | "lista";
 
-function Card({ ritual, onConfirm, viewMode = "card" }: { ritual: any; onConfirm?: () => void; viewMode?: ViewMode }) {
+function Card({ ritual, onConfirm, viewMode = "card", criadoPor = false }: { ritual: any; onConfirm?: () => void; viewMode?: ViewMode; criadoPor?: boolean }) {
     const navigate = useNavigate();
     const classeElemento = elementoClasse[ritual.element?.toLowerCase()] ?? "";
 
@@ -26,8 +26,8 @@ function Card({ ritual, onConfirm, viewMode = "card" }: { ritual: any; onConfirm
                     <h2 className="Card-nome text-lg font-bold mb-2">
                         {ritual?.name}
                     </h2>
-                    <span className="text-[15px] text-zinc-500 truncate items-center flex">
-                        {ritual?.creator?.name}
+                    <span className="card-criador text-[15px] text-zinc-500 truncate items-center flex">
+                        {criadoPor ? `Criado por: ${ritual?.creator?.name ?? ""}` : ritual?.creator?.name}
                     </span>
                 </div>
 
@@ -102,7 +102,7 @@ function Card({ ritual, onConfirm, viewMode = "card" }: { ritual: any; onConfirm
                 <div className="Conteudo">
                     <div className="flex justify-between items-start mb-2">
                         <h2 className="Card-nome text-xl font-bold">{ritual?.name}</h2>
-                        <span className="text-xs text-zinc-500 pt-1">por {ritual?.creator?.name}</span>
+                        <span className="card-criador text-xs text-zinc-500 pt-1">{criadoPor ? "Criado por:" : "por"} {ritual?.creator?.name}</span>
                     </div>
 
                     <div className="info_ritual">
@@ -112,7 +112,7 @@ function Card({ ritual, onConfirm, viewMode = "card" }: { ritual: any; onConfirm
                         <p><span className="info-titulo">Duração:</span> {ritual?.duration}</p>
                     </div>
 
-                    <p className="text-sm text-zinc-300 leading-relaxed border-t border-zinc-700 pt-3 mt-1">
+                    <p className="descricao text-sm text-zinc-300 leading-relaxed border-t border-zinc-700 pt-3 mt-1">
                         {ritual?.description}
                     </p>
 
@@ -190,7 +190,7 @@ function Card({ ritual, onConfirm, viewMode = "card" }: { ritual: any; onConfirm
                     </p>
 
                     <div className="flex justify-between items-center pt-2">
-                        <span className="text-xs text-zinc-500">
+                        <span className="card-criador text-xs text-zinc-500">
                             Criado por: {ritual?.creator?.name}
                         </span>
                         <button
