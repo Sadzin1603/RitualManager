@@ -1,0 +1,13 @@
+/* O favicon (public/logo.png) serve de máscara; a cor pulsa de branco para vermelho em um ciclo de 2s */
+.loader {
+    display: inline-block;
+    max-width: 100%;
+    background-color: #fff;
+    -webkit-mask: url("/logo.png") center / contain no-repeat;
+    mask: url("/logo.png") center / contain no-repeat;
+    animation: loader-pulso 1s ease-in-out infinite alternate;
+}
+
+@keyframes loader-pulso {
+    to { background-color: #db0506; }
+}

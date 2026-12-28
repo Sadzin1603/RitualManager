@@ -1,5 +1,5 @@
 import {findById,changeById,deleteById} from '../models/UserModel.js'
-import {getAll} from '../models/RitualModel.js'
+import {getAll, getPageByCreator} from '../models/RitualModel.js'
 import {getFavoritesByUserId} from '../models/FavoriteModel.js'
 
 export const getById = async ( id ) => {
@@ -32,6 +32,15 @@ export const getRituais = async (id) => {
     }
     const {data,error} = await getAll({creator:id})
     return await data;
+}
+
+export const getMeusRituais = async (userId, offset, limit) => {
+    if (!userId) {
+        throw new Error("Missing fields");
+    }
+    const inicio = Math.max(Number.parseInt(offset, 10) || 0, 0)
+    const tamanho = Math.min(Math.max(Number.parseInt(limit, 10) || 30, 1), 50)
+    return await getPageByCreator(userId, inicio, tamanho)
 }
 
 export const getRituaisFavorites = async (id) => {

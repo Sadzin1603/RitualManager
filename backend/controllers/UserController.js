@@ -1,4 +1,4 @@
-import {getById,changeOne,deleteOne,getRituais,getRituaisFavorites} from '../services/UserServices.js'
+import {getById,changeOne,deleteOne,getRituais,getMeusRituais,getRituaisFavorites} from '../services/UserServices.js'
 
 export default {
     get: async (req,res) =>{
@@ -29,6 +29,14 @@ export default {
         try{
             const rituais = await getRituais(req.params.id)
             return res.json(rituais)
+        }catch (err ){
+            return res.status(400).json({error:err.message})
+        }
+    },
+    getMeusRituais: async (req,res) => {
+        try{
+            const pagina = await getMeusRituais(req.user.id, req.query.offset, req.query.limit)
+            return res.json(pagina)
         }catch (err ){
             return res.status(400).json({error:err.message})
         }
